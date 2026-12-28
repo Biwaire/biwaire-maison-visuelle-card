@@ -1,6 +1,6 @@
 # 🏠 Biwaire Maison Visuelle Card
 
-Une carte **simple et purement visuelle** pour Home Assistant : une maison avec ses panneaux solaires, une ou deux voitures, le chauffe-eau, les batteries et le réseau. **Rien à régler** : la carte affiche les puissances en direct et anime les flux d'énergie entre les éléments.
+Une carte **simple et purement visuelle** pour Home Assistant : une maison avec ses panneaux solaires, une ou deux voitures, le chauffe-eau, les batteries et le réseau. **Rien à régler** : la carte affiche les puissances en direct et anime les flux d'énergie entre les éléments. Sous la maison, des **tuiles d'énergie du jour**, et une **deuxième page « Statistiques »** (jour, semaine, mois, année).
 
 ![Aperçu de la carte](images/apercu.png)
 
@@ -12,17 +12,32 @@ Une carte **simple et purement visuelle** pour Home Assistant : une maison avec 
 - 🔋 **Batteries** : niveau en %, puissance et sens (charge / décharge)
 - 🚗 **Une ou deux voitures** : niveau en % et, dans une petite pastille à part, les watts envoyés pour la recharge, **cachées automatiquement si tu n'en as pas**
 - 🚿 **Chauffe-eau** : température(s) et, dans une petite pastille à part, les watts envoyés, **caché automatiquement si tu n'en as pas**
+- 📊 **Tuiles sous la maison** (en paysage) : Économies, Production, Réseau (depuis / vers), Consommation, Tarif, Batterie (charge / décharge), Autoconsommation et Autonomie
+- 📈 **Page « Statistiques »** : onglets **Jour / Semaine / Mois / Année** avec navigation par date, puis **Aperçu / Conso. / Solaire / Batterie / Réseau** (totaux, anneaux, courbes et barres, niveau des batteries sur la journée, économies et CO₂ estimés). Touche une puce pour masquer ou afficher une courbe, touche une barre pour voir sa valeur
 - ✨ Flux animés dont la vitesse suit la puissance
 - 🖥️ **Plein écran** : un bouton en haut à droite de la carte ; pour en sortir, touche l'écran, la croix ✕, la touche Échap ou le bouton « retour » du téléphone
+- 👆 **Glisse un doigt vers la gauche ou la droite** pour passer de la page Maison à la page Statistiques (et inversement), en mode réduit comme en plein écran
+- 💤 En plein écran, la croix ✕ et les onglets **Maison / Statistiques** (en bas de l'écran) disparaissent après 10 secondes ; un appui ou un mouvement de souris les fait réapparaître
 - 🧭 **Sens corrigé automatiquement** : si ton capteur réseau ou batteries est dans l'autre sens, la carte le repère grâce au bilan de la maison
-- 🖼️ Images intégrées dans le fichier : il suffit de copier le `.js`
+- 🌗 **Thème jour et nuit** : l'image de la maison passe en version jour quand le soleil est levé, puis en version nuit ensuite ; l'interface reste toujours sombre (option `theme`)
+- 🖼️ **12 images** intégrées dans le fichier (6 de jour, 6 de nuit, nouvelles photos de nuit en 2.0.0) : il suffit de copier le `.js`
 - 🌍 Textes en français et en anglais (selon la langue de Home Assistant)
 
 L'image change toute seule selon ce que tu possèdes :
 
 ![Les 6 versions de l'image](images/variantes.png)
 
+**Nouveau contenu : les tuiles sous la maison et la page Statistiques**
+
+![La page Statistiques](images/rapport.png)
+
 (0, 1 ou 2 voitures, avec ou sans chauffe-eau)
+
+**Nouveau en 2.0.0 : le thème jour**
+
+![Le thème jour](images/jour.png)
+
+![Les 6 versions de jour](images/variantes-jour.png)
 
 ## 📦 Installation
 
@@ -43,6 +58,156 @@ L'image change toute seule selon ce que tu possèdes :
 
 1. Copie `biwaire-maison-visuelle-card.js` dans le dossier `/config/www/`.
 2. Ajoute la ressource : **Paramètres → Tableaux de bord → ⋮ → Ressources** → `/local/biwaire-maison-visuelle-card.js` (type *Module JavaScript*).
+
+## 🔀 Ranger les tuiles comme tu veux
+
+Dans l'éditeur visuel, la liste **Tuiles sous la maison** se réordonne en **glissant** chaque ligne ; décoche une tuile pour la masquer. En YAML :
+
+```yaml
+tiles_order: [prod, grid, cons, bat, tariff, self, aut, savings]
+```
+
+## 💶 Heures creuses / heures pleines
+
+Dans l'éditeur visuel (bloc **Énergie**), renseigne le prix heures pleines, le prix heures creuses et autant de plages d'heures creuses que tu veux. La tuile **Tarif** affiche alors le prix d'achat du moment avec la mention **HC** (vert) ou **HP** (orange), et les **économies** sont calculées avec le bon prix : à l'heure près dans la vue Jour, avec le prix moyen de la journée solaire (8 h – 20 h) pour Semaine, Mois et Année. Sans plages, la carte garde un prix d'achat unique, comme avant.
+
+```yaml
+price_buy: 0.2516          # heures pleines
+price_buy_offpeak: 0.1696  # heures creuses
+offpeak_ranges:
+  - "22:00-06:00"
+  - "13:00-15:00"
+```
+
+## 📊 Tuiles et page Statistiques
+
+Les kWh sont lus dans cet ordre, pour chaque énergie (production, soutirage, injection, charge et décharge des batteries, consommation) :
+
+1. les capteurs que tu as choisis dans l'éditeur (bloc **Énergie**) ;
+2. le **tableau de bord Énergie** de Home Assistant, s'il est configuré (les prix d'achat et de revente sont repris aussi) ;
+3. les capteurs d'énergie (kWh) trouvés automatiquement ;
+4. à défaut, les capteurs de **puissance**, qui sont intégrés sur chaque période.
+
+Les totaux viennent des **statistiques** de Home Assistant : le recorder doit donc être actif.
+
+- **Économies estimées** = énergie solaire consommée sur place × prix d'achat + énergie injectée × prix de revente.
+- **Autoconsommation** = part de la production solaire consommée sur place. **Autonomie** = part de la consommation couverte sans le réseau.
+- **CO₂ évité** = énergie solaire consommée sur place × `co2_factor` (0,06 kg par kWh par défaut, à adapter).
+- Pas de capteur de prix ? Renseigne `price_buy` et `price_sell` (nombre ou entité).
+- Tu ne veux que le visuel ? Mets `show_stats: false` et `show_report: false`.
+
+## 🧩 Il manque des capteurs ? Crée-les dans `configuration.yaml`
+
+La carte a besoin de **puissances** (W ou kW) pour la maison en direct, et de **énergies** (kWh) pour les tuiles et la page Statistiques. Si ton installation ne les donne pas toutes, tu peux les fabriquer toi-même. Les exemples ci-dessous utilisent des entités `sensor.xxx_…` : remplace-les par les tiennes (Outils de développement → États).
+
+> 💡 Si tu as déjà une clé `template:` ou `sensor:` dans ton fichier, **ajoute** tes capteurs dedans au lieu d'en créer une deuxième (une même clé ne peut apparaître qu'une fois). Les noms de tes capteurs aident la détection automatique : garde les mots `solaire`, `reseau`, `maison`, `batterie`, `chauffe_eau`, `voiture`, `voiture_2`.
+
+### 1. Puissances (capteurs « modèle »)
+
+**Ton compteur donne un seul capteur de réseau signé (positif = soutirage, négatif = injection)** : sépare-le en deux. La carte corrige aussi le sens toute seule, donc tu peux aussi n'en donner qu'un.
+
+```yaml
+template:
+  - sensor:
+      - name: "Réseau soutirage puissance"
+        unique_id: bw_reseau_soutirage_puissance
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        state: "{{ [ states('sensor.xxx_reseau_puissance') | float(0), 0 ] | max }}"
+
+      - name: "Réseau injection puissance"
+        unique_id: bw_reseau_injection_puissance
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        state: "{{ [ (states('sensor.xxx_reseau_puissance') | float(0)) * -1, 0 ] | max }}"
+```
+
+**Batterie avec un seul capteur signé (positif = charge)** : même principe.
+
+```yaml
+      - name: "Batterie charge puissance"
+        unique_id: bw_batterie_charge_puissance
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        state: "{{ [ states('sensor.xxx_batterie_puissance') | float(0), 0 ] | max }}"
+
+      - name: "Batterie décharge puissance"
+        unique_id: bw_batterie_decharge_puissance
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        state: "{{ [ (states('sensor.xxx_batterie_puissance') | float(0)) * -1, 0 ] | max }}"
+```
+
+**Consommation de la maison** : facultatif, la carte la calcule toute seule (solaire + réseau + batteries). Si tu veux ton propre capteur :
+
+```yaml
+      - name: "Maison puissance"
+        unique_id: bw_maison_puissance
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        state: >
+          {{ (states('sensor.xxx_solaire_puissance') | float(0))
+           + (states('sensor.xxx_reseau_soutirage_puissance') | float(0))
+           - (states('sensor.xxx_reseau_injection_puissance') | float(0))
+           + (states('sensor.xxx_batterie_decharge_puissance') | float(0))
+           - (states('sensor.xxx_batterie_charge_puissance') | float(0)) }}
+```
+
+**Température du chauffe-eau ou niveau de la voiture**, quand l'information n'est qu'un attribut d'une entité :
+
+```yaml
+      - name: "Chauffe-eau température"
+        unique_id: bw_chauffe_eau_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        state: "{{ state_attr('water_heater.xxx_chauffe_eau', 'current_temperature') | float(none) }}"
+
+      - name: "Voiture niveau batterie"
+        unique_id: bw_voiture_niveau
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        state: "{{ state_attr('device_tracker.xxx_voiture', 'battery_level') | float(none) }}"
+```
+
+### 2. Énergies en kWh (somme de Riemann)
+
+Si tu n'as que des puissances, Home Assistant peut calculer l'énergie lui-même. **Le plus simple, sans YAML** : Paramètres → Appareils et services → **Entrées** → Créer une entrée → **Intégrale (somme de Riemann)**, avec la puissance en source, préfixe métrique **kilo**, unité de temps **heures**, précision **3**. En YAML :
+
+```yaml
+sensor:
+  - platform: integration
+    source: sensor.xxx_solaire_puissance
+    name: "Solaire énergie"
+    unique_id: bw_solaire_energie
+    unit_prefix: k
+    unit_time: h
+    round: 3
+
+  - platform: integration
+    source: sensor.xxx_reseau_soutirage_puissance
+    name: "Réseau soutirage énergie"
+    unique_id: bw_reseau_soutirage_energie
+    unit_prefix: k
+    unit_time: h
+    round: 3
+```
+
+Crée-en autant que nécessaire : **solaire**, **réseau soutirage**, **réseau injection**, **batterie charge**, **batterie décharge** et **maison**. Pour que la carte les reconnaisse, garde les mots-clés dans le nom (`solaire`, `soutirage` ou `import`, `injection` ou `export`, `charge`, `decharge`, `maison`). Sinon, choisis-les à la main dans le bloc **Énergie** de l'éditeur.
+
+⚠️ Une somme de Riemann **démarre à zéro** le jour de sa création : les statistiques (jour, semaine, mois, année) se remplissent à partir de ce moment, pas avant.
+
+### 3. Appliquer
+
+1. **Outils de développement → YAML → Vérifier la configuration**.
+2. Pour les capteurs `template:`, clique sur **Recharger les entités de modèle** ; pour `platform: integration`, **redémarre** Home Assistant.
+3. Ouvre l'éditeur de la carte : laisse la détection automatique faire, puis corrige à la main les capteurs qui seraient faux.
 
 ## 🚀 Utilisation
 
@@ -99,6 +264,17 @@ Tous les champs sont facultatifs : ce qui n'est pas configuré est détecté aut
 | `show_water_temp` | `true` | Affiche les températures du chauffe-eau |
 | `show_power_badges` | `true` | Petites pastilles des watts envoyés à la voiture et au chauffe-eau |
 | `fullscreen_button` | `true` | Bouton plein écran en haut à droite de la carte |
+| `show_stats` | `true` | Tuiles d'énergie sous la maison |
+| `show_report` | `true` | Page « Statistiques » (onglets Maison / Statistiques) |
+| `tiles_order` | toutes | Ordre des tuiles sous la maison (ordre par défaut ci-contre) : `prod`, `grid`, `cons`, `bat`, `tariff`, `self`, `aut`, `savings`. Une tuile absente de la liste est masquée |
+| `price_buy` | — | Prix d'achat du kWh (avec heures creuses : le prix **heures pleines**) |
+| `price_buy_offpeak` | — | Prix d'achat du kWh en **heures creuses** |
+| `offpeak_ranges` | — | Plages d'heures creuses, autant que tu veux, par exemple `['22:00-06:00', '13:00-15:00']` (une plage peut passer minuit) |
+| `theme` | `auto` | `auto` : jour quand le soleil est levé (entité `sun.sun`, sinon selon l'heure), nuit ensuite · `day` : toujours l'image de jour · `night` : toujours l'image de nuit |
+| `use_energy_dashboard` | `true` | Utiliser le tableau de bord Énergie de Home Assistant |
+| `energy_solar`, `energy_grid_import`, `energy_grid_export`, `energy_battery_charge`, `energy_battery_discharge`, `energy_house` | auto | Capteurs d'énergie en kWh (un ou plusieurs, additionnés) |
+| `price_buy` / `price_sell` | auto | Prix d'achat et de revente par kWh (nombre ou entité) |
+| `co2_factor` | `0.06` | kg de CO₂ évités par kWh solaire consommé |
 | `auto_detect` | `true` | Détection automatique des capteurs non renseignés |
 
 ### Options avancées
