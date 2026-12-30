@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.js text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.png binary
+*.webp binary
+*.jpg binary
+
+# Afficher JavaScript dans la barre des langages GitHub (fichier avec images intégrées)
+*.js linguist-language=JavaScript linguist-generated=false linguist-vendored=false linguist-detectable=true
