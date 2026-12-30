@@ -1,10 +1,10 @@
 /*!
- * Biwaire Maison Visuelle Card v2.0.1
+ * Biwaire Maison Visuelle Card v2.0.2
  * Carte purement visuelle : maison, solaire, une ou deux voitures, chauffe-eau, batteries et réseau.
  * Créée par Damien Biwaire — https://github.com/Biwaire/biwaire-maison-visuelle-card
  * Licence CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
  */
-const CARD_VERSION = '2.0.1';
+const CARD_VERSION = '2.0.2';
 const CARD_TYPE = 'biwaire-maison-visuelle-card';
 const CARD_NAME = 'Biwaire Maison Visuelle Card';
 const CARD_URL = 'https://github.com/Biwaire/biwaire-maison-visuelle-card';
