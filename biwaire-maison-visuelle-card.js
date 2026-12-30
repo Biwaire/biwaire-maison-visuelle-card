@@ -92,7 +92,7 @@ const I18N = {
     soc: 'Niveau de la batterie', range_day: 'Jour', range_week: 'Semaine', range_month: 'Mois', range_year: 'Année',
     loading: 'Chargement…', nodata: 'Pas encore de données d\u2019énergie pour cette période.',
     savings_est: 'Économies estimées', co2: 'CO₂ évité (estimation)',
-    e_show_stats: 'Afficher les tuiles sous la maison', e_show_report: 'Afficher la page « Rapport »',
+    e_show_stats: 'Afficher les tuiles sous la maison', e_show_report: 'Afficher la page « Rapport »', e_battery_split: 'Statistiques : séparer les batteries (si tu en as plusieurs)',
     e_use_energy_dashboard: 'Utiliser le tableau de bord Énergie de Home Assistant',
     e_energy_solar: 'Énergie solaire produite (kWh)', e_energy_grid_import: 'Énergie soutirée du réseau (kWh)',
     e_energy_grid_export: 'Énergie injectée dans le réseau (kWh)', e_energy_battery_charge: 'Énergie de charge des batteries (kWh)',
@@ -128,7 +128,7 @@ const I18N = {
     soc: 'Battery level', range_day: 'Day', range_week: 'Week', range_month: 'Month', range_year: 'Year',
     loading: 'Loading…', nodata: 'No energy data for this period yet.',
     savings_est: 'Estimated savings', co2: 'CO₂ avoided (estimate)',
-    e_show_stats: 'Show the tiles under the house', e_show_report: 'Show the “Report” page',
+    e_show_stats: 'Show the tiles under the house', e_show_report: 'Show the “Report” page', e_battery_split: 'Statistics: show each battery separately (if you have several)',
     e_use_energy_dashboard: 'Use the Home Assistant Energy dashboard',
     e_energy_solar: 'Solar energy produced (kWh)', e_energy_grid_import: 'Energy imported from the grid (kWh)',
     e_energy_grid_export: 'Energy exported to the grid (kWh)', e_energy_battery_charge: 'Battery charging energy (kWh)',
@@ -383,7 +383,7 @@ function priceOf(hass, f) {
 
 // Tableau de bord Énergie de Home Assistant
 function parsePrefs(hass, p) {
-  const o = { solar: [], gridIn: [], gridOut: [], battIn: [], battOut: [], priceBuy: null, priceSell: null };
+  const o = { solar: [], gridIn: [], gridOut: [], battIn: [], battOut: [], batts: [], priceBuy: null, priceSell: null };
   ((p && p.energy_sources) || []).forEach((s) => {
     if (s.type === 'grid') {
       (s.flow_from || []).forEach((f) => { if (f.stat_energy_from) o.gridIn.push(f.stat_energy_from); });
@@ -395,9 +395,17 @@ function parsePrefs(hass, p) {
     } else if (s.type === 'battery') {
       if (s.stat_energy_from) o.battOut.push(s.stat_energy_from);
       if (s.stat_energy_to) o.battIn.push(s.stat_energy_to);
+      o.batts.push({ out: s.stat_energy_from ? [s.stat_energy_from] : [], in: s.stat_energy_to ? [s.stat_energy_to] : [] });
     }
   });
   return o;
+}
+
+function battName(h, b, i) {
+  const id = (b.in[0] || b.out[0]);
+  const fn = id && h.states[id] && h.states[id].attributes ? String(h.states[id].attributes.friendly_name || '') : '';
+  const nm = fn.replace(/(?<![\p{L}\d])(energy|énergie|energie|charge|charged|chargement|discharge|discharged|décharge|decharge|input|output|entrée|entree|sortie|total|kwh)(?![\p{L}\d])/giu, ' ').replace(/[_\-:]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return nm && nm.length <= 28 ? nm : (h.language && /^en/.test(h.language) ? 'Battery ' : 'Batterie ') + (i + 1);
 }
 
 function unitFactor(h, id, kind) {
@@ -625,7 +633,7 @@ const CSS = `
   :host { display: block; }
   ha-card { overflow: hidden; }
   .wrap { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 3 / 2; }
-  .title { position: absolute; left: 3cqw; top: 2cqw; z-index: 3; font-size: max(13px, 2.6cqw); font-weight: 500; color: var(--primary-text-color); }
+  .title { position: absolute; left: 3cqw; top: 2cqw; z-index: 3; font-size: max(13px, 2.6cqw); font-weight: 600; color: #fff; padding: .5cqw 1.6cqw; border-radius: 2cqw; background: rgba(10, 12, 18, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); text-shadow: 0 1px 3px rgba(0, 0, 0, .7); max-width: 70%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; pointer-events: none; }
   svg.flows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
   .glow { fill: none; stroke-width: 7; stroke-linecap: round; opacity: .30; }
@@ -782,7 +790,6 @@ const CSS = `
   [data-t=light] { --bw-fg: #1b2330; --bw-mut: #5b6678; --bw-t: rgba(20, 40, 80, .07); --bw-line: rgba(20, 40, 80, .2); color: #1b2330; }
   ha-card[data-t=light] { background: #f1f5fa; }
   [data-t=light] img.bg { border-radius: 0; }
-  [data-t=light] .title { color: #1b2330; text-shadow: 0 1px 2px rgba(255, 255, 255, .8); }
   [data-t=light] .p-rep { color: #1b2330; }
   [data-t=light] .seg, [data-t=light] .dp, [data-t=light] .si { background: #fff; border-color: rgba(20, 40, 80, .14); box-shadow: 0 1px 5px rgba(20, 40, 80, .08); }
   [data-t=light] .seg button, [data-t=light] .si { color: #5b6678; }
@@ -917,10 +924,12 @@ class BiwaireMaisonVisuelleCard extends HTMLElement {
     root.innerHTML = `<style>${CSS}${OV_CSS}</style>
       <div class="ovl" data-t="dark">
         <button class="x" type="button" aria-label="${t.exit_fs}" title="${t.exit_fs}">✕</button>
-        <div class="stage"><div class="p-home"><div class="wrap ${c.show_labels === false ? 'nolabels' : ''}">${this._shell()}</div><div class="tiles" hidden></div></div><div class="p-rep" hidden></div></div>
+        <div class="stage"><div class="p-home"><div class="wrap ${c.show_labels === false ? 'nolabels' : ''}">${c.title ? '<div class="title"></div>' : ''}${this._shell()}</div><div class="tiles" hidden></div></div><div class="p-rep" hidden></div></div>
         ${this._tabsHtml()}
         <div class="hint">${t.fs_hint}</div>
       </div>`;
+    const fti = root.querySelector('.title');
+    if (fti) fti.textContent = c.title;
     document.body.appendChild(host);
     this._ov = host;
     this._ovT = this._bind(root.querySelector('.wrap'));
@@ -1317,6 +1326,14 @@ Object.assign(BiwaireMaisonVisuelleCard.prototype, {
     if (!src.battOut.length) src.battOut = pw.bDis.length ? P(pw.bDis, 'pos', null) : P(pw.batt, 'neg', 'b');
     if (!src.house.length) src.house = P(pw.house, 'pos', null);
     src.soc = pw.soc;
+    src.batts = [];
+    if (c.battery_split === true) {
+      const ci = asList(c.energy_battery_charge); const co = asList(c.energy_battery_discharge);
+      let bl = [];
+      if (ci.length > 1 || co.length > 1) { for (let i = 0; i < Math.max(ci.length, co.length); i++) bl.push({ in: ci[i] ? [ci[i]] : [], out: co[i] ? [co[i]] : [] }); }
+      else if (!ci.length && !co.length && prefs && prefs.batts && prefs.batts.length > 1) bl = prefs.batts;
+      src.batts = bl.map((b, i) => ({ name: battName(h, b, i), in: b.in.map((id) => ({ kind: 'energy', id })), out: b.out.map((id) => ({ kind: 'energy', id })) }));
+    }
     src.prices = this._prices(prefs);
     return src;
   },
@@ -1324,7 +1341,7 @@ Object.assign(BiwaireMaisonVisuelleCard.prototype, {
   async _fetch(range, anchor, src) {
     const h = this._hass;
     const { edges, n } = binsFor(range, anchor);
-    const sig = JSON.stringify(E_KEYS.map((k) => src[k].map((s) => s.id + s.kind + (s.mode || '') + (s.sg || '')))) + (range === 'day' ? src.soc.join() : '');
+    const sig = JSON.stringify(E_KEYS.map((k) => src[k].map((s) => s.id + s.kind + (s.mode || '') + (s.sg || '')))) + (range === 'day' ? src.soc.join() : '') + (src.batts || []).map((b) => b.in.concat(b.out).map((x) => x.id).join('+')).join('|');
     const key = range + '|' + edges[0] + '|' + sig + '|' + (this._sg || []).join();
     const hit = this._cache.get(key);
     const live = edges[n] > Date.now();
@@ -1343,9 +1360,9 @@ Object.assign(BiwaireMaisonVisuelleCard.prototype, {
     const idx = (t) => { for (let i = 0; i < n; i++) if (t >= edges[i] && t < edges[i + 1]) return i; return -1; };
     const stamp = (en) => (typeof en.start === 'number' ? en.start : Date.parse(en.start));
     const vals = {}; let any = false;
-    E_KEYS.forEach((k) => {
+    const acc = (list) => {
       const a = new Array(n).fill(0);
-      src[k].forEach((s) => {
+      list.forEach((s) => {
         if (s.kind === 'energy') {
           const f = unitFactor(h, s.id, 'e');
           (er[s.id] || []).forEach((en) => { const i = idx(stamp(en)); if (i >= 0 && en.change !== null && en.change !== undefined && isFinite(en.change)) { a[i] += Math.max(0, en.change * f); any = true; } });
@@ -1361,8 +1378,10 @@ Object.assign(BiwaireMaisonVisuelleCard.prototype, {
           });
         }
       });
-      vals[k] = a;
-    });
+      return a;
+    };
+    E_KEYS.forEach((k) => { vals[k] = acc(src[k]); });
+    const bvals = (src.batts || []).map((b) => ({ name: b.name, in: acc(b.in), out: acc(b.out) }));
     if (!src.house.length) vals.house = vals.house.map((_, i) => Math.max(0, vals.solar[i] + vals.gridIn[i] + vals.battOut[i] - vals.gridOut[i] - vals.battIn[i]));
     let soc = null;
     if (socIds.length) {
@@ -1373,7 +1392,7 @@ Object.assign(BiwaireMaisonVisuelleCard.prototype, {
       }));
       soc = soc.map((v, i) => (cnt[i] ? v / cnt[i] : null));
     }
-    const v = { edges, n, vals, soc, any, t: Date.now(), key };
+    const v = { edges, n, vals, bvals, soc, any, t: Date.now(), key };
     this._cache.set(key, { t: Date.now(), v });
     if (this._cache.size > 60) this._cache.delete(this._cache.keys().next().value);
     return v;
@@ -1554,8 +1573,19 @@ Object.assign(BiwaireMaisonVisuelleCard.prototype, {
       html += card(t.sec_solar, `<div class="dn2">${donutSvg([{ pct: K.selfPct || 0, color: '#ffb300' }, { pct: K.solar > 0 ? ex : 0, color: '#18d0e8' }], fmtKwh(K.solar, loc)[0], fmtKwh(K.solar, loc)[1])}<div class="dl"><div><i style="background:#ffb300"></i>${t.selfc}<p>${eHtml(K.selfc, loc)} ${pHtml(K.selfPct, loc)}</p></div><div><i style="background:#18d0e8"></i>${t.toGrid}<p>${eHtml(K.gridOut, loc)} ${pHtml(K.solar > 0 ? ex : null, loc)}</p></div></div></div>`);
       html += chartCard([mk('solar', t.prod, '#ffb300', v.solar), mk('self', t.selfc, '#ff8a50', v.solar.map((x, i) => Math.max(0, x - v.gridOut[i])))], 'gc');
     } else if (sec === 'battery') {
-      html += two(tileHtml('#3ddc84', t.charge, 'mdi:battery-charging', `<div class="tv">${eHtml(K.battIn, loc)}</div>`, '', 'rchg', soc !== null ? Math.round(soc) + '%' : ''), tileHtml('#ff8a50', t.discharge, 'mdi:battery-arrow-down-outline', `<div class="tv">${eHtml(K.battOut, loc)}</div>`, '', 'rdch'));
-      html += chartCard([mk('battIn', t.charge, '#3ddc84', v.battIn), mk('battOut', t.discharge, '#ff8a50', v.battOut)], 'gd');
+      const BC = [['#3ddc84', '#ff8a50'], ['#1de9b6', '#ee4056'], ['#7cdc4a', '#ffb300'], ['#18c0e8', '#b388ff']];
+      if (d.bvals && d.bvals.length > 1) {
+        const ser = [];
+        d.bvals.forEach((b, bi) => {
+          const cc = BC[bi % BC.length];
+          html += two(tileHtml(cc[0], b.name + ' · ' + t.charge, 'mdi:battery-charging', `<div class="tv">${eHtml(sumArr(b.in), loc)}</div>`, '', 'rchg'), tileHtml(cc[1], b.name + ' · ' + t.discharge, 'mdi:battery-arrow-down-outline', `<div class="tv">${eHtml(sumArr(b.out), loc)}</div>`, '', 'rdch'));
+          ser.push(mk('bi' + bi, b.name + ' · ' + t.charge, cc[0], b.in)); ser.push(mk('bo' + bi, b.name + ' · ' + t.discharge, cc[1], b.out));
+        });
+        html += chartCard(ser, 'gd');
+      } else {
+        html += two(tileHtml('#3ddc84', t.charge, 'mdi:battery-charging', `<div class="tv">${eHtml(K.battIn, loc)}</div>`, '', 'rchg', soc !== null ? Math.round(soc) + '%' : ''), tileHtml('#ff8a50', t.discharge, 'mdi:battery-arrow-down-outline', `<div class="tv">${eHtml(K.battOut, loc)}</div>`, '', 'rdch'));
+        html += chartCard([mk('battIn', t.charge, '#3ddc84', v.battIn), mk('battOut', t.discharge, '#ff8a50', v.battOut)], 'gd');
+      }
       if (d.soc && d.soc.some((x) => x !== null)) {
         const pts = d.soc.map((x, i) => (x === null ? null : [56 + ((i + 0.5) * 570) / n, 8 + 84 - (x / 100) * 84])).filter(Boolean);
         const dp = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
@@ -1627,6 +1657,7 @@ class BiwaireMaisonVisuelleCardEditor extends HTMLElement {
       { name: 'show_stats', selector: { boolean: {} } },
       { name: 'tiles_order', selector: { select: { multiple: true, reorder: true, mode: 'list', options: TILE_KEYS.map((k) => ({ value: k, label: ({ savings: t.savings, prod: t.prod, grid: t.grid, cons: t.cons, tariff: t.tariff, bat: t.sec_battery, self: t.selfc, aut: t.autonomy })[k] })) } } },
       { name: 'show_report', selector: { boolean: {} } },
+      { name: 'battery_split', selector: { boolean: {} } },
       {
         type: 'expandable', name: '', title: t.e_energy_group,
         schema: [

@@ -266,6 +266,7 @@ Tous les champs sont facultatifs : ce qui n'est pas configuré est détecté aut
 | `fullscreen_button` | `true` | Bouton plein écran en haut à droite de la carte |
 | `show_stats` | `true` | Tuiles d'énergie sous la maison |
 | `show_report` | `true` | Page « Statistiques » (onglets Maison / Statistiques) |
+| `battery_split` | `false` | Page Statistiques : affiche chaque batterie séparément (charge, décharge, courbes) au lieu d'un cumul ; utile si tu as plusieurs batteries (par exemple deux marques) |
 | `tiles_order` | toutes | Ordre des tuiles sous la maison (ordre par défaut ci-contre) : `prod`, `grid`, `cons`, `bat`, `tariff`, `self`, `aut`, `savings`. Une tuile absente de la liste est masquée |
 | `price_buy` | — | Prix d'achat du kWh (avec heures creuses : le prix **heures pleines**) |
 | `price_buy_offpeak` | — | Prix d'achat du kWh en **heures creuses** |
