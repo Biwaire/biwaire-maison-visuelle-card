@@ -1,10 +1,10 @@
 /*!
- * Biwaire Maison Visuelle Card v2.0.0
+ * Biwaire Maison Visuelle Card v2.0.1
  * Carte purement visuelle : maison, solaire, une ou deux voitures, chauffe-eau, batteries et réseau.
  * Créée par Damien Biwaire — https://github.com/Biwaire/biwaire-maison-visuelle-card
  * Licence CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
  */
-const CARD_VERSION = '2.0.0';
+const CARD_VERSION = '2.0.1';
 const CARD_TYPE = 'biwaire-maison-visuelle-card';
 const CARD_NAME = 'Biwaire Maison Visuelle Card';
 const CARD_URL = 'https://github.com/Biwaire/biwaire-maison-visuelle-card';
@@ -644,6 +644,7 @@ const CSS = `
   .pill span { display: block; font-size: max(8px, 1.5cqw); line-height: 1.2; opacity: .82; }
   .pill.on { border-color: var(--c); box-shadow: 0 0 12px var(--c), 0 2px 8px rgba(0, 0, 0, .35); }
   @container (max-width: 460px) { .pill span { display: none; } }
+  @container (max-width: 460px) { .pill.bsub span { display: block; font-size: max(8px, 2.1cqw); } }
   .nolabels .pill span { display: none; }
   .pill.mini { padding: .45cqw 1.1cqw .45cqw .8cqw; gap: .5cqw; border-radius: 1.7cqw; --mdc-icon-size: max(12px, 2.2cqw); }
   .pill.mini b { font-size: max(10px, 1.95cqw); font-weight: 600; }
@@ -1143,7 +1144,7 @@ class BiwaireMaisonVisuelleCard extends HTMLElement {
         (chg ? 'mdi:battery-charging' : m.soc > 85 ? 'mdi:battery' : m.soc > 60 ? 'mdi:battery-70' : m.soc > 35 ? 'mdi:battery-50' : m.soc > 15 ? 'mdi:battery-30' : 'mdi:battery-10');
       const val = m.soc !== null ? Math.round(m.soc).toLocaleString(locOf(this._hass)) + ' %' : this._fmt(Math.abs(m.batt));
       const lab = (chg || dis) ? arrow + (m.soc !== null ? this._fmt(Math.abs(m.batt)) : (chg ? t.charge : t.discharge)) : t.battery;
-      html += this._pill('battery', icon, dis ? '#ff9800' : '#66bb6a', val, lab, chg || dis);
+      html += this._pill('battery', icon, dis ? '#ff9800' : '#66bb6a', val, lab, chg || dis, (chg || dis) && m.soc !== null ? 'bsub' : '');
     }
     const badges = this._config.show_power_badges !== false;
     if (m.hasWater) {
