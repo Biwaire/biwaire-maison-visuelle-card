@@ -12,7 +12,7 @@ Une carte **simple et purement visuelle** pour Home Assistant : une maison avec 
 - 🔋 **Batteries** : niveau en %, puissance et sens (charge / décharge)
 - 🚗 **Une ou deux voitures** : niveau en % et, dans une petite pastille à part, les watts envoyés pour la recharge, **cachées automatiquement si tu n'en as pas**
 - 🚿 **Chauffe-eau** : température(s) et, dans une petite pastille à part, les watts envoyés, **caché automatiquement si tu n'en as pas**
-- 📊 **Tuiles sous la maison** (en paysage) : Économies, Production, Réseau (depuis / vers), Consommation, Tarif, Batterie (charge / décharge), Autoconsommation et Autonomie
+- 📊 **Tuiles sous la maison** (en paysage) : Économies, Production, Réseau (depuis / vers), Consommation, Tarif, Batterie (charge / décharge), Autoconsommation, Autonomie et **Coût du jour**
 - 📈 **Page « Statistiques »** : onglets **Jour / Semaine / Mois / Année** avec navigation par date, puis **Aperçu / Conso. / Solaire / Batterie / Réseau** (totaux, anneaux, courbes et barres, niveau des batteries sur la journée, économies et CO₂ estimés). Touche une puce pour masquer ou afficher une courbe, touche une barre pour voir sa valeur
 - ✨ Flux animés dont la vitesse suit la puissance
 - 🖥️ **Plein écran** : un bouton en haut à droite de la carte ; pour en sortir, touche l'écran, la croix ✕, la touche Échap ou le bouton « retour » du téléphone
@@ -91,9 +91,13 @@ Les kWh sont lus dans cet ordre, pour chaque énergie (production, soutirage, in
 Les totaux viennent des **statistiques** de Home Assistant : le recorder doit donc être actif.
 
 - **Économies estimées** = énergie solaire consommée sur place × prix d'achat + énergie injectée × prix de revente.
+- **Coûts dans Statistiques** (page Aperçu) : une tuile **Coût** qui suit l'onglet choisi (Jour, Semaine, Mois ou Année), calculée de la même façon.
+- Si aucun prix n'existe, la carte le déduit de tes capteurs de coût en € (ex. `sensor.cout_conso_annee` ÷ `sensor.conso_annee`). Pour plus de précision, renseigne `price_buy`, `price_buy_offpeak` et `offpeak_ranges`.
+- **Coût du jour** = ce que tu as acheté au réseau aujourd'hui, moins ce que tu as revendu, avec le bon prix (heures creuses / pleines comprises). Le prix d'achat est repris du tableau de bord Énergie, détecté tout seul parmi tes capteurs de prix (€/kWh), ou réglé à la main (`price_buy`, groupe « Énergie » de l'éditeur visuel) ; la tuile s'affiche en dernier ; si tu as déjà rangé tes tuiles dans l'éditeur, coche-la dans la liste pour la voir.
 - **Autoconsommation** = part de la production solaire consommée sur place. **Autonomie** = part de la consommation couverte sans le réseau.
 - **CO₂ évité** = énergie solaire consommée sur place × `co2_factor` (0,06 kg par kWh par défaut, à adapter).
-- Pas de capteur de prix ? Renseigne `price_buy` et `price_sell` (nombre ou entité).
+- **Option Tempo (EDF)**, désactivée par défaut : dans l'éditeur visuel, groupe **Option Tempo**, coche *Activer Tempo*, puis renseigne les 6 prix (bleu, blanc, rouge, heures creuses et pleines). Deux petites pastilles rondes (**aujourd'hui** et **demain**) apparaissent en haut à droite de la tuile Tarif. Les capteurs de couleur sont détectés automatiquement (états bleu / blanc / rouge) ; sinon choisis-les dans l'éditeur. Heures creuses par défaut : 22 h – 6 h. Le coût des jours passés utilise l'historique de couleur de Home Assistant (par défaut 10 jours) ; au-delà, la carte estime avec une année Tempo type (300 jours bleus, 43 blancs, 22 rouges).
+- Pas de capteur de prix ? Dans l'éditeur visuel, ouvre le groupe **Prix de l'électricité** : prix d'achat, prix de revente, prix en heures creuses, et deux tranches de prix supplémentaires (tarif à 3 ou 4 prix, type Tempo). Chaque tranche accepte jusqu'à **4 plages horaires** (début et fin, au sélecteur d'heure). Les heures hors tranches utilisent le prix d'achat principal. Rien à écrire en YAML.
 - Tu ne veux que le visuel ? Mets `show_stats: false` et `show_report: false`.
 
 ## 🧩 Il manque des capteurs ? Crée-les dans `configuration.yaml`
@@ -270,7 +274,10 @@ Tous les champs sont facultatifs : ce qui n'est pas configuré est détecté aut
 | `tiles_order` | toutes | Ordre des tuiles sous la maison (ordre par défaut ci-contre) : `prod`, `grid`, `cons`, `bat`, `tariff`, `self`, `aut`, `savings`. Une tuile absente de la liste est masquée |
 | `price_buy` | — | Prix d'achat du kWh (avec heures creuses : le prix **heures pleines**) |
 | `price_buy_offpeak` | — | Prix d'achat du kWh en **heures creuses** |
-| `offpeak_ranges` | — | Plages d'heures creuses, autant que tu veux, par exemple `['22:00-06:00', '13:00-15:00']` (une plage peut passer minuit) |
+| `offpeak1_start` / `offpeak1_end` … `offpeak4_start` / `offpeak4_end` | — | Jusqu'à 4 plages de la tranche « heures creuses » (prix `price_buy_offpeak`), au sélecteur d'heure |
+| `price_tier2`, `tier2_start` / `tier2_end` (puis `tier2_start2` / `tier2_end2` … jusqu'à 4) | — | Tranche de prix supplémentaire 2 : son prix et ses plages |
+| `price_tier3`, `tier3_start` / `tier3_end` (idem) | — | Tranche de prix supplémentaire 3 |
+| `offpeak_ranges` | — | Ancienne façon, toujours acceptée : Plages d'heures creuses, autant que tu veux, par exemple `['22:00-06:00', '13:00-15:00']` (une plage peut passer minuit) |
 | `theme` | `auto` | `auto` : jour quand le soleil est levé (entité `sun.sun`, sinon selon l'heure), nuit ensuite · `day` : toujours l'image de jour · `night` : toujours l'image de nuit |
 | `use_energy_dashboard` | `true` | Utiliser le tableau de bord Énergie de Home Assistant |
 | `energy_solar`, `energy_grid_import`, `energy_grid_export`, `energy_battery_charge`, `energy_battery_discharge`, `energy_house` | auto | Capteurs d'énergie en kWh (un ou plusieurs, additionnés) |
