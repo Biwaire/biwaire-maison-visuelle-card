@@ -263,6 +263,7 @@ Tous les champs sont facultatifs : ce qui n'est pas configuré est détecté aut
 | `car2_power` | auto | Voiture 2 (la grise) : puissance de recharge |
 | `car2_soc` | auto | Voiture 2 : niveau de batterie en % |
 | `car_mode` | `auto` | Voiture 1 : `auto` (cachée si pas de voiture), `show` ou `hide` |
+| `car_name` / `car2_name` | Voiture 1 / Voiture 2 | Nom affiché sur la pastille de chaque voiture (24 caractères maximum) |
 | `car2_mode` | `auto` | Voiture 2 : `auto` (cachée si pas de voiture), `show` ou `hide` |
 | `water_heater_mode` | `auto` | `auto` (caché si pas de chauffe-eau), `show` ou `hide` |
 | `show_flows` | `true` | Flux animés entre les éléments |

@@ -48,7 +48,7 @@ const POS_CARS = {
 // Thème clair : les images du jour n'ont pas la même composition, donc leurs propres positions
 const POS_L = {
   solar: [886, 265],
-  house: [917, 458],
+  house: [440, 217],
   grid: [1407, 335],
   battery: [1175, 486],
   water: [1040, 745],
@@ -57,8 +57,8 @@ const POS_L = {
   carW: [415, 745],
 };
 const POS_CARS_L = {
-  1: { car: [420, 605], carW: [415, 745] },
-  2: { car: [560, 658], carW: [560, 769], car2: [289, 622], car2W: [289, 726] },
+  1: { car: [420, 890], carW: [415, 975] },
+  2: { car: [560, 860], carW: [560, 942], car2: [215, 827], car2W: [215, 908] },
 };
 const CAR_COLORS = ['#26c6da', '#b388ff'];
 const BEND = { solar: 0, grid: -130, battery: 0, water: 0, car: 0, car2: 0 };
@@ -71,6 +71,7 @@ const I18N = {
     e_title: 'Titre (facultatif)', e_solar_power: 'Puissance solaire', e_house_power: 'Consommation de la maison (facultatif, calculée sinon)',
     e_grid_power: 'Puissance réseau (positif = soutirage)', e_battery_power: 'Puissance batteries (positif = charge)',
     e_battery_soc: 'Niveau des batteries (%)', e_water_heater_power: 'Puissance chauffe-eau', e_car_power: 'Voiture 1 : puissance de recharge',
+    e_car_name: 'Voiture 1 : nom affiché (ex. Zoé)', e_car2_name: 'Voiture 2 : nom affiché (ex. Tesla)',
     e_car_soc: 'Voiture 1 : niveau (%)', e_car_mode: 'Voiture 1', e_car2_power: 'Voiture 2 : puissance de recharge', e_car2_soc: 'Voiture 2 : niveau (%)',
     e_car2_mode: 'Voiture 2', e_water_heater_mode: 'Chauffe-eau',
     e_theme: 'Thème', e_theme_auto: 'Automatique (jour / nuit, suit le soleil)', e_theme_day: 'Jour', e_theme_night: 'Nuit',
@@ -119,6 +120,7 @@ const I18N = {
     e_title: 'Title (optional)', e_solar_power: 'Solar power', e_house_power: 'House consumption (optional, computed otherwise)',
     e_grid_power: 'Grid power (positive = import)', e_battery_power: 'Battery power (positive = charging)',
     e_battery_soc: 'Battery level (%)', e_water_heater_power: 'Water heater power', e_car_power: 'Car 1: charging power',
+    e_car_name: 'Car 1: displayed name (e.g. Zoe)', e_car2_name: 'Car 2: displayed name (e.g. Tesla)',
     e_car_soc: 'Car 1: level (%)', e_car_mode: 'Car 1', e_car2_power: 'Car 2: charging power', e_car2_soc: 'Car 2: level (%)',
     e_car2_mode: 'Car 2', e_water_heater_mode: 'Water heater',
     e_theme: 'Theme', e_theme_auto: 'Automatic (day / night, follows the sun)', e_theme_day: 'Day', e_theme_night: 'Night',
@@ -1315,7 +1317,7 @@ class BiwaireMaisonVisuelleCard extends HTMLElement {
       const socTxt = showSoc ? Math.round(cr.s).toLocaleString(locOf(this._hass)) + ' %' : '';
       const sep = showSoc && badges && cr.p !== null;
       const val = showSoc ? (on && !sep ? socTxt + ' · ' + this._fmt(cr.p) : socTxt) : this._fmt(cr.p);
-      html += this._pill(key, 'mdi:car-electric', col, val, nCars > 1 ? t.car + ' ' + (k + 1) : t.car, on);
+      html += this._pill(key, 'mdi:car-electric', col, val, String((k === 0 ? this._config.car_name : this._config.car2_name) || '').trim().slice(0, 24) || (nCars > 1 ? t.car + ' ' + (k + 1) : t.car), on);
       if (sep) html += this._pill(key + 'W', 'mdi:flash', col, this._fmt(cr.p), '', on, 'mini');
     });
 
@@ -1855,6 +1857,8 @@ class BiwaireMaisonVisuelleCardEditor extends HTMLElement {
       { name: 'car_soc', selector: ENT },
       { name: 'car2_power', selector: ENT },
       { name: 'car2_soc', selector: ENT },
+      { name: 'car_name', selector: { text: {} } },
+      { name: 'car2_name', selector: { text: {} } },
       { name: 'car_mode', selector: { select: { mode: 'dropdown', options: modes } } },
       { name: 'car2_mode', selector: { select: { mode: 'dropdown', options: modes } } },
       { name: 'water_heater_mode', selector: { select: { mode: 'dropdown', options: modes } } },
