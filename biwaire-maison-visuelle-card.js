@@ -1,10 +1,10 @@
 /*!
- * Biwaire Maison Visuelle Card v2.0.2
+ * Biwaire Maison Visuelle Card v2.0.3
  * Carte purement visuelle : maison, solaire, une ou deux voitures, chauffe-eau, batteries et réseau.
  * Créée par Damien Biwaire — https://github.com/Biwaire/biwaire-maison-visuelle-card
  * Licence CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr
  */
-const CARD_VERSION = '2.0.2';
+const CARD_VERSION = '2.0.3';
 const CARD_TYPE = 'biwaire-maison-visuelle-card';
 const CARD_NAME = 'Biwaire Maison Visuelle Card';
 const CARD_URL = 'https://github.com/Biwaire/biwaire-maison-visuelle-card';
@@ -102,7 +102,7 @@ const I18N = {
     e_price_tier2: 'Prix de cette tranche (€ par kWh)', e_price_tier3: 'Prix de cette tranche (€ par kWh)', h_price_tier2: 'Pour un tarif à 3 ou 4 prix (ex. Tempo). Le prix d\u2019achat du haut sert pour toutes les heures hors tranches.', h_price_tier3: 'Pour un tarif à 4 prix.',
     e_tier2_start: 'Plage 1 : début', e_tier2_end: 'Plage 1 : fin', e_tier2_start2: 'Plage 2 : début (facultatif)', e_tier2_end2: 'Plage 2 : fin (facultatif)',
     e_tier3_start: 'Plage 1 : début', e_tier3_end: 'Plage 1 : fin', e_tier3_start2: 'Plage 2 : début (facultatif)', e_tier3_end2: 'Plage 2 : fin (facultatif)',
-    e_tempo_group: 'Option Tempo (bleu, blanc, rouge)', e_tempo: 'Activer Tempo (tarif EDF Tempo uniquement)', h_tempo: 'Affiche deux pastilles (aujourd\u2019hui et demain) sur la tuile Tarif et calcule le coût selon la couleur du jour. Heures creuses : 22 h – 6 h, sauf si tu règles tes plages ci-dessus.',
+    e_tempo_group: 'Option Tempo (bleu, blanc, rouge) – bêta', e_tempo: 'Activer Tempo (tarif EDF Tempo uniquement)', h_tempo: 'Affiche deux pastilles (aujourd\u2019hui et demain) sur la tuile Tarif et calcule le coût selon la couleur du jour. Heures creuses : 22 h – 6 h, sauf si tu règles tes plages ci-dessus.',
     e_tempo_today: 'Capteur de la couleur du jour (auto si vide)', e_tempo_tomorrow: 'Capteur de la couleur de demain (auto si vide)',
     e_tempo_bleu_hc: 'Jour bleu : prix heures creuses (€ par kWh)', e_tempo_bleu_hp: 'Jour bleu : prix heures pleines (€ par kWh)', e_tempo_blanc_hc: 'Jour blanc : prix heures creuses (€ par kWh)', e_tempo_blanc_hp: 'Jour blanc : prix heures pleines (€ par kWh)', e_tempo_rouge_hc: 'Jour rouge : prix heures creuses (€ par kWh)', e_tempo_rouge_hp: 'Jour rouge : prix heures pleines (€ par kWh)',
     e_price_group: 'Prix de l\u2019électricité (pour les coûts et économies)',
@@ -150,7 +150,7 @@ const I18N = {
     e_price_tier2: 'Price of this band (per kWh)', e_price_tier3: 'Price of this band (per kWh)', h_price_tier2: 'For a tariff with 3 or 4 prices. The main buy price applies to all hours outside the bands.', h_price_tier3: 'For a tariff with 4 prices.',
     e_tier2_start: 'Range 1: start', e_tier2_end: 'Range 1: end', e_tier2_start2: 'Range 2: start (optional)', e_tier2_end2: 'Range 2: end (optional)',
     e_tier3_start: 'Range 1: start', e_tier3_end: 'Range 1: end', e_tier3_start2: 'Range 2: start (optional)', e_tier3_end2: 'Range 2: end (optional)',
-    e_tempo_group: 'Tempo option (blue, white, red)', e_tempo: 'Enable Tempo (EDF Tempo tariff only)', h_tempo: 'Shows two dots (today and tomorrow) on the Tariff tile and computes cost by day colour. Off-peak: 10 pm – 6 am unless you set your own ranges above.',
+    e_tempo_group: 'Tempo option (blue, white, red) – beta', e_tempo: 'Enable Tempo (EDF Tempo tariff only)', h_tempo: 'Shows two dots (today and tomorrow) on the Tariff tile and computes cost by day colour. Off-peak: 10 pm – 6 am unless you set your own ranges above.',
     e_tempo_today: 'Today colour sensor (auto if empty)', e_tempo_tomorrow: 'Tomorrow colour sensor (auto if empty)',
     e_tempo_bleu_hc: 'Blue day: off-peak price (per kWh)', e_tempo_bleu_hp: 'Blue day: peak price (per kWh)', e_tempo_blanc_hc: 'White day: off-peak price (per kWh)', e_tempo_blanc_hp: 'White day: peak price (per kWh)', e_tempo_rouge_hc: 'Red day: off-peak price (per kWh)', e_tempo_rouge_hp: 'Red day: peak price (per kWh)',
     e_price_group: 'Electricity prices (for costs and savings)',
